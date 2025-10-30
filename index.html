@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Futuro de la Educación de Negocios: SPA Interactivo</title>
+    <!-- Chosen Palette: Warm Neutrals (Stone & Teal) -->
+    <!-- Application Structure Plan: Se optó por una estructura de "Hub-and-Spoke". La página de inicio ("Inicio") actúa como el "Hub", presentando el Informe Ejecutivo a través de 5 "píldoras" interactivas (las macro-tendencias). Al hacer clic en una píldora, la página se desplaza a la sección "Tendencias Detalladas" ("Spoke") y su contenido se actualiza dinámicamente para mostrar el análisis profundo (Filosofía, Metodologías, Valor) de esa tendencia específica. Este diseño es centrado en el usuario, no lineal, y fomenta la exploración activa en lugar de la lectura pasiva del reporte original. Dos gráficos en el "Hub" (Radar y Barras) proporcionan un contexto visual de alto nivel sobre el ecosistema de tendencias y las fuentes del análisis. -->
+    <!-- Visualization & Content Choices: [Report Info: 5 Macro-Tendencias (Aplicación, IA, etc.) -> Goal: Mostrar interrelación y balance -> Viz: Gráfico Radar (Chart.js/Canvas) -> Interaction: Hover (tooltips) -> Justification: Visualiza el ecosistema de valor pedagógico como un todo balanceado. | Report Info: 5 Organismos Fuente (AACSB, WEF, etc.) -> Goal: Informar sobre las fuentes del análisis -> Viz: Gráfico de Barras Horizontales (Chart.js/Canvas) -> Interaction: Hover (tooltips) -> Justification: Añade credibilidad y contexto al origen de los datos. | Report Info: Análisis detallado de cada tendencia (Filosofía, Metodologías, Valor) -> Goal: Organizar y presentar texto denso de forma digerible -> Viz: Bloques de contenido dinámico (HTML/JS) con Acordeones colapsables (HTML/Tailwind) -> Interaction: Clic en píldora de tendencia (actualiza contenido), Clic en cabecera de acordeón (muestra/oculta descripción) -> Justification: Permite al usuario hacer un "deep dive" en temas de interés sin sentirse abrumado, gestionando la densidad de la información.] -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f7f6; 
+            color: #333;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 380px;
+            }
+        }
+        .trend-button {
+            transition: all 0.3s ease;
+        }
+        .trend-button.active {
+            background-color: #0d9488; 
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(13, 148, 136, 0.2);
+        }
+        .trend-button:hover:not(.active) {
+            background-color: #f0fdfa; 
+            color: #0d9488; 
+            transform: translateY(-2px);
+        }
+        .accordion-header {
+            cursor: pointer;
+        }
+        .accordion-content {
+            transition: max-height 0.3s ease-out, opacity 0.3s ease-out;
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+        }
+        .accordion-item.open .accordion-content {
+            max-height: 500px; 
+            opacity: 1;
+        }
+        .accordion-item.open .accordion-icon {
+            transform: rotate(180deg);
+        }
+        .accordion-icon {
+            transition: transform 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-800">
+
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#" class="flex items-center space-x-3">
+                <img src="https://fr.zone-secure.net/149562/1176467.png" alt="Logo Institucional" class="h-8 sm:h-10 w-auto" />
+                <span class="text-xl sm:text-2xl font-bold text-teal-700 hidden sm:inline-block">Futuro de la Educación de Negocios</span>
+            </a>
+            <div class="space-x-4">
+                <a href="#inicio" class="text-stone-600 hover:text-teal-600 font-medium">Inicio</a>
+                <a href="#tendencias" class="text-stone-600 hover:text-teal-600 font-medium">Tendencias Detalladas</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto px-6 py-12">
+
+        <section id="inicio" class="mb-16">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-bold text-stone-900 mb-4">Un Análisis Interactivo de Estrategias Pedagógicas</h2>
+                <p class="text-lg text-stone-600 max-w-3xl mx-auto">
+                    Esta aplicación traduce un análisis profundo de reportes (AACSB, EFMD, WEF, etc.) en una exploración interactiva. Descubra las 5 macro-tendencias que están redefiniendo el valor en las escuelas de negocio de élite.
+                </p>
+            </div>
+
+            <div class="bg-white p-8 rounded-lg shadow-lg mb-16">
+                <h3 class="text-2xl font-bold text-teal-700 mb-6 text-center">Informe Ejecutivo: 5 Macro-Tendencias Clave</h3>
+                <p class="text-stone-600 text-center mb-8">
+                    El futuro de la educación de negocios no se define por una sola idea, sino por la convergencia de cinco estrategias didácticas. Seleccione una tendencia para explorar su "Gran Idea", metodologías y la propuesta de valor que genera.
+                </p>
+                <div id="trend-buttons-container" class="flex flex-wrap justify-center gap-4">
+                    <button class="trend-button bg-white border border-teal-600 text-teal-600 font-medium py-3 px-5 rounded-full shadow-sm" data-trend="aplicacion">
+                        1. Aplicación Práctica Radical
+                    </button>
+                    <button class="trend-button bg-white border border-teal-600 text-teal-600 font-medium py-3 px-5 rounded-full shadow-sm" data-trend="lifelong">
+                        2. Aprendizaje Vitalicio (Lifelong)
+                    </button>
+                    <button class="trend-button bg-white border border-teal-600 text-teal-600 font-medium py-3 px-5 rounded-full shadow-sm" data-trend="ia">
+                        3. Integración Total de la IA
+                    </button>
+                    <button class="trend-button bg-white border border-teal-600 text-teal-600 font-medium py-3 px-5 rounded-full shadow-sm" data-trend="skills">
+                        4. Pivote a Habilidades Humanas
+                    </button>
+                    <button class="trend-button bg-white border border-teal-600 text-teal-600 font-medium py-3 px-5 rounded-full shadow-sm" data-trend="sostenibilidad">
+                        5. Sostenibilidad como Estrategia
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white p-8 rounded-lg shadow-lg">
+                <h3 class="text-2xl font-bold text-teal-700 mb-8 text-center">Visualización del Ecosistema Pedagógico</h3>
+                <p class="text-stone-600 text-center mb-10 max-w-3xl mx-auto">
+                    Los gráficos a continuación contextualizan estas tendencias. El Ecosistema de Valor muestra la interrelación de las 5 macro-tendencias, mientras que el gráfico de Organismos Analizados destaca las fuentes de este análisis.
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                    <div>
+                        <h4 class="text-xl font-semibold text-stone-800 text-center mb-4">Ecosistema de Valor Pedagógico</h4>
+                        <div class="chart-container">
+                            <canvas id="radar-chart"></canvas>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="text-xl font-semibold text-stone-800 text-center mb-4">Organismos Analizados</h4>
+                        <div class="chart-container">
+                            <canvas id="bar-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="tendencias" class="pt-16 -mt-16">
+            <div id="trend-content-display" class="bg-white p-8 md:p-12 rounded-lg shadow-2xl min-h-[500px]">
+                
+                <div id="trend-placeholder" class="text-center py-20">
+                    <h2 class="text-3xl font-bold text-stone-800 mb-4">Explore las Tendencias en Detalle</h2>
+                    <p class="text-lg text-stone-500 max-w-xl mx-auto">
+                        Seleccione una de las 5 macro-tendencias en la sección anterior para cargar aquí el análisis detallado de su filosofía, metodologías y propuesta de valor.
+                    </p>
+                    <span class="text-6xl mt-8 inline-block text-teal-200">↑</span>
+                </div>
+                
+                <div id="trend-content-template" class="hidden">
+                    <h2 id="trend-title" class="text-4xl font-bold text-teal-700 mb-4"></h2>
+                    <p id="trend-source" class="text-md text-stone-500 mb-8 italic"></p>
+                    
+                    <h3 class="text-2xl font-semibold text-stone-900 mb-3">La "Gran Idea" (Filosofía)</h3>
+                    <blockquote id="trend-gran-idea" class="text-xl text-stone-700 border-l-4 border-teal-500 pl-6 py-4 bg-teal-50 rounded-r-lg mb-10"></blockquote>
+                    
+                    <h3 class="text-2xl font-semibold text-stone-900 mb-5">Metodologías Clave (El "Cómo")</h3>
+                    <div id="metodologias-container" class="space-y-4 mb-10">
+                    </div>
+                    
+                    <h3 class="text-2xl font-semibold text-stone-900 mb-3">Propuesta de Valor (El "Por Qué")</h3>
+                    <div class="bg-teal-50 border-l-4 border-teal-500 p-6 rounded-r-lg">
+                        <p id="trend-propuesta-valor" class="text-lg text-teal-800 font-medium"></p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-stone-800 text-stone-300 mt-20 py-8">
+        <div class="container mx-auto px-6 text-center">
+            <p>&copy; 2025 Análisis de Innovación Pedagógica. Creado como un SPA interactivo.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const trendsData = {
+                ia: {
+                    title: "Tendencia: Integración Total de la IA",
+                    source: "Fuentes: Reportes de AACSB sobre Transformación Digital y EFMD Global Focus sobre IA",
+                    granIdea: "Inteligencia Aplicada y Flexibilidad Total. La filosofía central es que la tecnología, especialmente la IA, no es una herramienta, sino un entorno operativo. El aprendizaje debe ser flexible, personalizado y centrado en la toma de decisiones aumentada por la tecnología.",
+                    metodologias: [
+                        {
+                            nombre: "Análisis de Casos Basado en IA",
+                            descripcion: "Una evolución del método de caso tradicional. Los estudiantes no solo discuten un caso estático, sino que utilizan herramientas de IA (como modelos predictivos o GenAI) para analizar los datos del caso, simular diferentes decisiones y ver los resultados en tiempo real."
+                        },
+                        {
+                            nombre: "Laboratorios de Aplicación Práctica (Hands-On Labs)",
+                            descripcion: "Se aleja de la teoría pura. Los estudiantes deben 'ensuciarse las manos' con sets de datos reales, usando herramientas como Python, Kaggle o plataformas de analítica para resolver un problema de negocio (ej. segmentación de clientes, predicción de demanda)."
+                        },
+                        {
+                            nombre: "Modalidad Híbrida y Asíncrona Estratégica",
+                            descripcion: "Se utilizan formatos híbridos y en línea (identificados por AACSB) no solo por conveniencia, sino estratégicamente. El contenido teórico se consume de forma asíncrona, liberando el tiempo presencial (virtual o físico) para debates de alto nivel y aplicación práctica."
+                        }
+                    ],
+                    propuestaValor: "Dominio de la Decisión Aumentada. Genera líderes que no solo entienden la gestión, sino que saben cómo apalancar la tecnología y la IA para mejorar el juicio estratégico, optimizar procesos y tomar decisiones más rápidas e informadas."
+                },
+                lifelong: {
+                    title: "Tendencia: Empleabilidad Vitalicia y Micro-Credenciales",
+                    source: "Fuentes: Reportes de McKinsey sobre 'Lifelong Employability' y GMAC sobre tendencias de programas",
+                    granIdea: "Aprendizaje como Estilo de Vida (Growth Mindset). El modelo se aleja de la idea de un 'título terminal'. La educación es un flujo continuo de 'upskilling' y 'reskilling' que dura toda la carrera profesional. El aprendizaje debe ser ágil, relevante y modular.",
+                    metodologias: [
+                        {
+                            nombre: "Credenciales 'Apilables' (Stackable Credentials)",
+                            descripcion: "Similar al modelo de 'coding bootcamps', las escuelas ofrecen certificados y diplomas cortos sobre habilidades específicas. Estos módulos pueden tomarse de forma independiente o 'apilarse' con el tiempo para construir un título de maestría completo."
+                        },
+                        {
+                            nombre: "Microlearning en Puntos de Inflexión",
+                            descripcion: "El contenido se entrega en ráfagas cortas (15-30 minutos) y está diseñado para ser consumido en el momento exacto de necesidad profesional (ej. justo antes de una negociación), en lugar de en un calendario académico tradicional."
+                        },
+                        {
+                            nombre: "Programas de Maestría Especializadas",
+                            descripcion: "El auge sostenido de las maestrías especializadas (en Finanzas, Analítica, Gestión) que reporta GMAC responde a esta tendencia. Los estudiantes buscan un dominio profundo y rápido de habilidades específicas y listas para el trabajo."
+                        }
+                    ],
+                    propuestaValor: "Relevancia Continua y Agilidad Profesional. Este modelo garantiza que el profesional se mantenga relevante ante la rápida obsolencia de habilidades. El valor no es un título estático, sino la capacidad probada de adaptarse y adquirir nuevas competencias de forma continua."
+                },
+                skills: {
+                    title: "Tendencia: Habilidades Humanas y Analíticas",
+                    source: "Fuentes: Reporte 'Future of Jobs' del World Economic Forum (WEF) y GMAC",
+                    granIdea: "Liderazgo Basado en la Indagación Analítica y la Resiliencia. A medida que la IA automatiza tareas técnicas, el valor diferencial del líder reside en habilidades puramente humanas, aumentadas por un pensamiento analítico superior. La filosofía es 'la tecnología ejecuta, el humano dirige'.",
+                    metodologias: [
+                        {
+                            nombre: "Currículo Dual-Core (Tech + Human Skills)",
+                            descripcion: "El WEF identifica 'Pensamiento Analítico' y 'IA y Big Data' como las habilidades más demandadas, pero seguidas de cerca por 'Resiliencia, Flexibilidad y Agilidad' y 'Liderazgo e Influencia Social'. Los modelos educativos exitosos integran forzosamente ambos ejes en cada materia."
+                        },
+                        {
+                            nombre: "Aprendizaje Basado en Indagación (Inquiry-Based Learning)",
+                            descripcion: "En lugar de dar respuestas, se entrena a los estudiantes a hacer mejores preguntas. Se les presentan problemas ambiguos y complejos (wicked problems) y se les evalúa por la calidad de su análisis y su proceso de indagación."
+                        },
+                        {
+                            nombre: "Simulaciones de Liderazgo y Resiliencia",
+                            descripcion: "Uso de simulaciones (a veces con VR) que ponen a los estudiantes bajo estrés, forzándolos a gestionar crisis, negociar con equipos multiculturales y practicar la influencia social y la agilidad adaptativa en un entorno controlado."
+                        }
+                    ],
+                    propuestaValor: "Liderazgo a Prueba de Futuro. Desarrolla líderes que pueden navegar la ambigüedad y la incertidumbre. Su valor no radica en lo que saben (que puede quedar obsoleto), sino en su capacidad para analizar, adaptarse, aprender e influir en otros."
+                },
+                sostenibilidad: {
+                    title: "Tendencia: Sostenibilidad como Estrategia Central",
+                    source: "Fuentes: Reportes de AACSB sobre 'Impact-Driven Schools' y GMAC sobre preferencias de candidatos",
+                    granIdea: "Gestión con Propósito y Visión de Stakeholder. El modelo educativo redefine el éxito empresarial más allá del valor para el accionista (shareholder) para incluir el valor para la sociedad y el planeta (stakeholder). La sostenibilidad y el impacto no son materias optativas, son el núcleo estratégico.",
+                    metodologias: [
+                        {
+                            nombre: "Módulos de Consultoría de Impacto Social",
+                            descripcion: "Proyectos obligatorios donde los estudiantes trabajan como consultores para ONGs, empresas sociales o departamentos de sostenibilidad de corporaciones para resolver un desafío real."
+                        },
+                        {
+                            nombre: "Contabilidad de Triple Impacto (Triple Bottom Line)",
+                            descripcion: "La sostenibilidad se integra en las materias 'duras'. Finanzas ya no es solo NPV, sino 'Finanzas Sostenibles' (ESG Investing). Marketing incluye 'Marketing con Causa'. Operaciones incluye 'Cadenas de Suministro Circulares'."
+                        },
+                        {
+                            nombre: "Medición de Impacto (Aligned with Purpose)",
+                            descripcion: "Como destaca AACSB, se pide a las escuelas alinear su estrategia con su propósito. Esto se traduce en que los estudiantes aprenden a medir el impacto social y ambiental de las decisiones de negocio con el mismo rigor que miden el impacto financiero."
+                        }
+                    ],
+                    propuestaValor: "Legitimidad Estratégica y Atracción de Talento. Prepara líderes capaces de navegar las demandas de reguladores, inversores y consumidores que exigen responsabilidad corporativa. El valor es la capacidad de crear empresas que sean rentables y sostenibles."
+                },
+                aplicacion: {
+                    title: "Tendencia: Aplicación Práctica 'Incrustada en la Industria'",
+                    source: "Fuentes: Reportes de EFMD sobre 'Application-Based Learning' y AACSB sobre 'Industry-Embedded Schools'",
+                    granIdea: "Aprendizaje a través de la Acción Radical. La filosofía es que las habilidades de liderazgo y ejecución no se pueden aprender en un aula; deben ser experimentadas. El aprendizaje se traslada del campus a la empresa.",
+                    metodologias: [
+                        {
+                            nombre: "Laboratorios de Action Learning (AL)",
+                            descripcion: "Equipos de estudiantes trabajan en un problema estratégico real y actual de una empresa patrocinadora. No es un caso de estudio; es un proyecto de consultoría real con plazos, entregables y un cliente al que deben presentar resultados."
+                        },
+                        {
+                            nombre: "Modelo 'In-Company'",
+                            descripcion: "Algunos programas (especialmente EMBA) se imparten parcialmente dentro de las empresas o en clústeres de innovación. El profesorado viaja a los 'hubs' de la industria para enseñar, y los ejecutivos de la industria actúan como co-facilitadores."
+                        },
+                        {
+                            nombre: "Proyectos de Emprendimiento (Venture Creation Labs)",
+                            descripcion: "En lugar de un examen final o tesis, los estudiantes deben lanzar una startup real, desde la ideación y el 'pitch' hasta la búsqueda de financiación y la adquisición de los primeros clientes, todo dentro del marco del programa."
+                        }
+                    ],
+                    propuestaValor: "Dominio de la Ejecución e Implementación. Este modelo genera un valor inmenso al garantizar que el graduado no solo 'sabe' (conocimiento teórico), sino que 'sabe hacer' (habilidad probada). Reduce la brecha entre la academia y la realidad del mercado."
+                }
+            };
+
+            const chartOptions = {
+                maintainAspectRatio: false,
+                responsive: true,
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: '#333',
+                            font: {
+                                family: "'Inter', sans-serif"
+                            },
+                            padding: 15
+                        }
+                    },
+                    tooltip: {
+                        enabled: true,
+                        backgroundColor: '#000',
+                        titleFont: {
+                            family: "'Inter', sans-serif",
+                            weight: 'bold'
+                        },
+                        bodyFont: {
+                            family: "'Inter', sans-serif"
+                        },
+                        padding: 10,
+                        cornerRadius: 4
+                    }
+                },
+                scales: {
+                    r: {
+                        angleLines: { color: '#e5e7eb' },
+                        grid: { color: '#e5e7eb' },
+                        pointLabels: {
+                            color: '#111827',
+                            font: {
+                                family: "'Inter', sans-serif",
+                                size: 13,
+                                weight: '500'
+                            }
+                        },
+                        ticks: {
+                            color: '#374151',
+                            backdropColor: 'rgba(255, 255, 255, 0.75)',
+                            stepSize: 1
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            color: '#333',
+                            font: {
+                                family: "'Inter', sans-serif"
+                            }
+                        }
+                    },
+                    y: {
+                        grid: {
+                            color: '#e5e7eb'
+                        },
+                        ticks: {
+                            color: '#333',
+                            font: {
+                                family: "'Inter', sans-serif"
+                            }
+                        }
+                    }
+                }
+            };
+
+            const initRadarChart = () => {
+                const ctx = document.getElementById('radar-chart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'radar',
+                    data: {
+                        labels: ['Aplicación Práctica', 'Aprendizaje Continuo', 'Integración IA', 'Habilidades Humanas', 'Sostenibilidad'],
+                        datasets: [{
+                            label: 'Nivel de Impacto Estratégico',
+                            data: [5, 4, 5, 4, 3],
+                            fill: true,
+                            backgroundColor: 'rgba(13, 148, 136, 0.2)', 
+                            borderColor: 'rgb(13, 148, 136)', 
+                            pointBackgroundColor: 'rgb(13, 148, 136)',
+                            pointBorderColor: '#fff',
+                            pointHoverBackgroundColor: '#fff',
+                            pointHoverBorderColor: 'rgb(13, 148, 136)'
+                        }]
+                    },
+                    options: chartOptions
+                });
+            };
+
+            const initBarChart = () => {
+                const ctx = document.getElementById('bar-chart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['AACSB', 'EFMD', 'GMAC', 'WEF', 'McKinsey'],
+                        datasets: [{
+                            label: 'Menciones de Reportes en el Análisis',
+                            data: [4, 3, 4, 2, 2],
+                            backgroundColor: [
+                                'rgba(15, 118, 110, 0.7)',
+                                'rgba(13, 148, 136, 0.7)',
+                                'rgba(20, 184, 166, 0.7)',
+                                'rgba(107, 114, 128, 0.7)',
+                                'rgba(55, 65, 81, 0.7)'
+                            ],
+                            borderColor: [
+                                'rgb(15, 118, 110)',
+                                'rgb(13, 148, 136)',
+                                'rgb(20, 184, 166)',
+                                'rgb(107, 114, 128)',
+                                'rgb(55, 65, 81)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        ...chartOptions,
+                        indexAxis: 'y',
+                        plugins: {
+                            ...chartOptions.plugins,
+                            legend: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+            };
+
+            const trendButtonsContainer = document.getElementById('trend-buttons-container');
+            const trendPlaceholder = document.getElementById('trend-placeholder');
+            const trendContentTemplate = document.getElementById('trend-content-template');
+            
+            const trendTitleEl = document.getElementById('trend-title');
+            const trendSourceEl = document.getElementById('trend-source');
+            const trendGranIdeaEl = document.getElementById('trend-gran-idea');
+            const metodologiasContainer = document.getElementById('metodologias-container');
+            const trendPropuestaValorEl = document.getElementById('trend-propuesta-valor');
+            const tendenciasSection = document.getElementById('tendencias');
+
+            trendButtonsContainer.addEventListener('click', (e) => {
+                const button = e.target.closest('button.trend-button');
+                if (!button) return;
+
+                const trendKey = button.dataset.trend;
+                const data = trendsData[trendKey];
+
+                if (data) {
+                    document.querySelectorAll('button.trend-button').forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    
+                    trendPlaceholder.classList.add('hidden');
+                    trendContentTemplate.classList.remove('hidden');
+
+                    trendTitleEl.textContent = data.title;
+                    trendSourceEl.textContent = data.source;
+                    trendGranIdeaEl.textContent = data.granIdea;
+                    trendPropuestaValorEl.textContent = data.propuestaValor;
+
+                    metodologiasContainer.innerHTML = '';
+                    data.metodologias.forEach(metodo => {
+                        const item = document.createElement('div');
+                        item.className = 'accordion-item border border-stone-200 rounded-lg overflow-hidden';
+                        item.innerHTML = `
+                            <div class="accordion-header flex justify-between items-center p-5 bg-stone-50 hover:bg-stone-100">
+                                <h4 class="text-lg font-medium text-teal-700">${metodo.nombre}</h4>
+                                <span class="accordion-icon text-teal-600 text-2xl transform transition-transform duration-300">▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <p class="p-5 text-stone-600">${metodo.descripcion}</p>
+                            </div>
+                        `;
+                        metodologiasContainer.appendChild(item);
+                    });
+
+                    tendenciasSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+
+            metodologiasContainer.addEventListener('click', (e) => {
+                const header = e.target.closest('.accordion-header');
+                if (header) {
+                    const item = header.closest('.accordion-item');
+                    item.classList.toggle('open');
+                }
+            });
+
+            initRadarChart();
+            initBarChart();
+        });
+    </script>
+</body>
+</html>
+
